@@ -59,7 +59,7 @@
     var i=0;
     while(i<lines.length && lines[i].trim()==='') i++;
     // header line
-    if(i<lines.length){var h=document.createElement('p');h.className='line bold';h.appendChild(bold(lines[i]));card.appendChild(h);i++;}
+    if(i<lines.length){var h=document.createElement('p');h.className='line bold';var head=lines[i].split('—');h.appendChild(bold(head.length>1?head[head.length-1].trim():lines[i]));card.appendChild(h);i++;}
     if(i<lines.length){var s=document.createElement('p');s.className='line';s.appendChild(bold(lines[i]));card.appendChild(s);i++;}
     // body until blank-separated ayah block
     var body=[];
