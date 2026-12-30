@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورد الأسرة السعيدة</title>
+<style>
+  :root{--ink:#1b2420;--muted:#77837b;--bg:#f7f4ec;--card:#fffdf8;--line:#e7e0cd;--accent:#2f6b4f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Traditional Arabic",serif;line-height:2.05}
+  main{max-width:620px;margin:0 auto;padding:30px 20px 64px}
+  header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+  h1{font-size:21px;font-weight:600;margin:0}
+  .sub{color:var(--muted);font-size:13.5px;margin:6px 0 0;line-height:1.7}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px}
+  .line{margin:0 0 14px;font-size:18.5px}
+  .line.bold{font-weight:600;font-size:19.5px;margin-bottom:10px}
+  .body{font-size:19.5px;margin:6px 0 20px;word-spacing:.06em}
+  .ayah{background:#f3f6f1;border-radius:12px;padding:16px 18px;margin:18px 0 0}
+  .ayah .t{font-size:20px;margin:0 0 6px}
+  .ayah .r{color:var(--accent);font-size:13.5px;margin:0}
+  .close{font-size:16px;color:var(--ink);margin:18px 0 0}
+  footer{margin-top:24px;color:var(--muted);font-size:12.5px;line-height:1.9}
+  .err{color:#a33}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ورد الأسرة السعيدة</h1>
+    <p class="sub">صفحة واحدة من المصحف كل يوم، مع آية قصيرة وجملة تحتها.</p>
+  </header>
+  <section class="card" id="card"><p class="sub">…</p></section>
+  <footer>
+    النص القرآني بالنص العثماني، وترقيم الصفحات على مصحف المدينة.
+    <br>الصفحة دي بتتغيّر لوحدها كل يوم.
+  </footer>
+</main>
+<script>
+(function(){
+  function cairoDate(){
+    var p = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    var o={}; p.forEach(function(x){o[x.type]=x.value;});
+    return o.year+'-'+o.month+'-'+o.day;
+  }
+  function bold(s){
+    var d=document.createElement('div');
+    s.split('*').forEach(function(part,i){
+      if(i%2===1){var b=document.createElement('strong');b.textContent=part;d.appendChild(b);}
+      else d.appendChild(document.createTextNode(part));
+    });
+    return d;
+  }
+  function render(text){
+    var card=document.getElementById('card');
+    card.textContent='';
+    var lines=text.split('\n');
+    var i=0;
+    while(i<lines.length && lines[i].trim()==='') i++;
+    // header line
+    if(i<lines.length){var h=document.createElement('p');h.className='line bold';h.appendChild(bold(lines[i]));card.appendChild(h);i++;}
+    if(i<lines.length){var s=document.createElement('p');s.className='line';s.appendChild(bold(lines[i]));card.appendChild(s);i++;}
+    // body until blank-separated ayah block
+    var body=[];
+    while(i<lines.length && lines[i].indexOf('*آية قصيرة')===-1){
+      if(lines[i].trim()!=='') body.push(lines[i]);
+      i++;
+    }
+    if(body.length){var b=document.createElement('p');b.className='body';b.textContent=body.join(' ');card.appendChild(b);}
+    if(i<lines.length){
+      i++; // label line
+      var ay=document.createElement('div');ay.className='ayah';
+      var t=document.createElement('p');t.className='t';t.textContent=lines[i]||'';ay.appendChild(t);i++;
+      var r=document.createElement('p');r.className='r';r.textContent=lines[i]||'';ay.appendChild(r);i++;
+      card.appendChild(ay);
+    }
+    var rest=[];
+    while(i<lines.length){if(lines[i].trim()!=='') rest.push(lines[i]);i++;}
+    if(rest.length){var c=document.createElement('p');c.className='close';c.textContent=rest.join(' ');card.appendChild(c);}
+  }
+  var d=cairoDate();
+  fetch('days/'+d.slice(0,7)+'.json',{cache:'no-store'})
+    .then(function(r){if(!r.ok) throw new Error(r.status);return r.json();})
+    .then(function(m){var t=m[d]; if(!t) throw new Error('nodate'); render(t);})
+    .catch(function(e){
+      var card=document.getElementById('card');
+      card.innerHTML='';
+      var p=document.createElement('p');p.className='err';p.textContent='مش لاقي ورد النهاردة ('+d+').';card.appendChild(p);
+    });
+})();
+</script>
+</body>
+</html>
